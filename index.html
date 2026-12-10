@@ -60,6 +60,26 @@ label.hint{display:block;margin-bottom:3px}.hint{color:var(--mut);font-size:11.5
 .pg table.fx.it{font-size:9px}.pg table.fx.it th{padding:3px 2px;font-size:8.5px;line-height:1.2}.pg table.fx.it td{padding:1.5px 3px;line-height:1.25}
 .pg table.fx.it td:first-child{font-weight:700}.pg table.fx.it tbody tr:not(.tot):nth-child(even) td{background:#f3f8f1}
 .pg table.fx.it tr.tot td{font-size:1.05em;border-top:2px solid var(--g);padding:3px 3px}.pg table.rt{font-size:8.5px}.pg table.rt th{padding:3px 1px}.pg table.rt td{padding:2px 3px}.pg table.rt td:nth-child(4),.pg table.rt td:nth-child(10),.pg table.rt td:nth-child(16){border-inline-start:2px solid #6f8a6a}.pg table.rt td:nth-child(n+4):nth-child(-n+9){background:#f6faf4}.pg table.rt td:nth-child(n+16){background:#f2f8fa}
+/* ===== PDF report: bidi-safe text + clean, measured tables ===== */
+.pg,.pg *{font-variant-numeric:normal;letter-spacing:0}
+.pg bdi.lt{direction:ltr;unicode-bidi:isolate}
+.pg .hd .sub{font-size:13px;color:#3d4b3d}
+.pg table.pt{table-layout:fixed;width:100%;border-collapse:collapse}
+.pg table.pt.probe{table-layout:auto;width:auto}.pg table.pt.probe td{white-space:nowrap}.pg table.pt.probe td .en,.pg table.pt.probe td .ar{display:inline}
+.pg table.pt.probe th .en,.pg table.pt.probe th .ar{display:block;width:min-content}.pg table.pt.probe.hmax th{white-space:nowrap}.pg table.pt.probe.hmax th .en,.pg table.pt.probe.hmax th .ar{width:max-content}
+.pg table.pt th{white-space:normal;line-height:1.2;font-size:.94em;padding:5px 3px;vertical-align:middle;text-align:center}
+.pg table.pt td{padding:3px 6px;line-height:1.32;vertical-align:middle;border-color:#cfdac9}
+.pg table.pt td.n{direction:ltr;text-align:right;white-space:nowrap;padding-left:4px;padding-right:5px}
+.pg table.pt td.w{white-space:normal;text-align:start;overflow-wrap:anywhere}
+.pg table.pt td.c{white-space:nowrap;font-weight:700;color:#0f3f1a}
+.pg table.pt td.u{white-space:nowrap;text-align:center}
+.pg table.pt td.cmp{text-align:center}
+.pg table.pt.z tbody tr:nth-child(even):not(.tot):not(.gt) td{background:#f4f8f2}
+.pg table.pt tr.tot td{border-top:2px solid #2f7a2b}
+.pg table.pt.rt td:nth-child(4),.pg table.pt.rt td:nth-child(10),.pg table.pt.rt td:nth-child(16){border-inline-start:2px solid #6f8a6a}
+.pg table.pt.rt thead tr:first-child th:nth-child(n+4){border-inline-start:2px solid #fff}
+.pg table.pt.sm td{padding:5px 7px}
+.pg .note{font-size:10.5px;color:#5b6657;margin-top:5px;line-height:1.4}
 @media print{header,footer,.noprint{display:none}}
 </style>
 </head>
@@ -285,10 +305,10 @@ function sumTable(R,pr){const line=(n,x,cl)=>`<tr class="${cl||""}"><td>${B(n[0]
  /* print: fixed column widths (sum = 100%) so the 12 columns always fit the page */
  const cg=pr?`<colgroup><col style="width:13%">${'<col style="width:8.5%">'.repeat(7)}<col style="width:5.25%"><col style="width:5.25%"><col style="width:8.5%"><col style="width:8.5%"></colgroup>`:"";
  const ind=pr?["Indirect","غير مباشرة"]:["Indirect*","غير مباشرة*"];
- const note=pr?`<div class="inl" style="font-size:10.5px;color:#5b6657;margin-top:5px">${ctcNote(R)}</div>`:`<div style="font-size:11.5px;color:var(--mut);margin-top:6px">${B("* Indirect EV is calculated by the ETC method (see the Indirect Cost section below).","* القيمة المكتسبة للتكاليف غير المباشرة محسوبة بطريقة ETC (انظر قسم التكاليف غير المباشرة أدناه).")}<br>${ctcNote(R)}</div>`;
- return`<table${pr?' class="fx"':""}>${cg}<tr>${HD.map(h=>`<th>${B(h[0],h[1])}</th>`).join("")}</tr>${line(ind,R.si)}${R.cat.map((x,k)=>line([CEN[k],CAR[k]],x)).join("")}${line(["Total Direct","إجمالي المباشرة"],R.sd,"tot")}${line(["Total","الإجمالي"],R.st,"gt")}</table>${note}`}
+ const note=pr?`<div class="inl note">${ctcNote(R)}</div>`:`<div style="font-size:11.5px;color:var(--mut);margin-top:6px">${B("* Indirect EV is calculated by the ETC method (see the Indirect Cost section below).","* القيمة المكتسبة للتكاليف غير المباشرة محسوبة بطريقة ETC (انظر قسم التكاليف غير المباشرة أدناه).")}<br>${ctcNote(R)}</div>`;
+ return`<table${pr?' class="pt sm" style="font-size:12px"':""}>${pr?"":cg}<tr>${HD.map(h=>`<th>${B(h[0],h[1])}</th>`).join("")}</tr>${line(ind,R.si)}${R.cat.map((x,k)=>line([CEN[k],CAR[k]],x)).join("")}${line(["Total Direct","إجمالي المباشرة"],R.sd,"tot")}${line(["Total","الإجمالي"],R.st,"gt")}</table>${note}`}
 function kpiHtml(R){const t=R.st,k=[["Budget","الميزانية",fm(t.bud)],["Actual Cost","التكلفة الفعلية",fm(t.ac)],["Earned Value","القيمة المكتسبة",fm(t.ev)],["Planned Value","القيمة المخططة",fm(t.pv)],["CPI","CPI",fr(t.cpi)],["SPI","SPI",fr(t.spi)],["Forecast At Completion","التكلفة المتوقعة",fm(t.fac)],["VAC","VAC",fm(t.vac)]];
- return k.map(x=>`<div class="kpi"><small>${B(x[0],x[1])}</small><b>${x[2]}</b></div>`).join("")}
+ return k.map(x=>`<div class="kpi"><small>${B(x[0],x[1])}</small><b><bdi dir="ltr">${x[2]}</bdi></b></div>`).join("")}
 /* ---- cost by item: same columns as the Cost Category summary. Σ items (+ unbudgeted cost codes) = the "Total Direct" row ---- */
 function itemStats(R){const em=new Map(R.etc.map(e=>[e.row,e]));
  const L=R.rows.map(r=>{const e=em.get(r);return{r,st:mkSt(e?sum(e.bud):0,sum(r.ac_c),sum(r.ev_c),sum(r.pv_c),e?sum(e.ctc):0)}});
@@ -297,7 +317,7 @@ function itemStats(R){const em=new Map(R.etc.map(e=>[e.row,e]));
 function itemHead(){return`<tr><th>${B("Pay item","البند")}</th><th>${B("Description","الوصف")}</th>${HD.slice(1).map(h=>`<th>${B(h[0],h[1])}</th>`).join("")}</tr>`}
 const itemCells=x=>`<td>${fm(x.bud)}</td><td>${fm(x.ac)}</td><td>${fm(x.ev)}</td><td>${fm(x.pv)}</td><td>${fm(x.rem)}</td><td>${fm(x.ctc)}</td><td>${fm(x.cv)}</td><td>${fr(x.cpi)}</td><td>${fr(x.spi)}</td><td>${fm(x.fac)}</td><td>${fm(x.vac)}</td>`;
 function itemRows(R){const {L,tot}=itemStats(R);
- return L.map(({r,st})=>`<tr><td class="w">${esc(r.code)}</td><td class="w">${esc(pickLang(r.desc))}</td>${itemCells(st)}</tr>`).concat([`<tr class="tot"><td class="w" colspan="2">${B("Total Direct","إجمالي المباشرة")}</td>${itemCells(tot)}</tr>`])}
+ return L.map(({r,st})=>`<tr><td class="w c"><bdi dir="ltr">${esc(r.code)}</bdi></td><td class="w d"><bdi dir="auto">${esc(pickLang(r.desc))}</bdi></td>${itemCells(st)}</tr>`).concat([`<tr class="tot"><td class="w" colspan="2">${B("Total Direct","إجمالي المباشرة")}</td>${itemCells(tot)}</tr>`])}
 function itemsTable(R){return`<table class="it"><thead>${itemHead()}</thead><tbody>${itemRows(R).join("")}</tbody></table>`}
 /* ---- unit rates: Budget · Actual (AC cum ÷ achieved qty) · Forecast — by category ---- */
 const RC=[["Labor","عمالة"],["Equip.","معدات"],["Material","مواد"],["Subcon.","باطن"],["Internal","داخلية"],["Total","الإجمالي"]];
@@ -305,7 +325,7 @@ const fr2=n=>n==null||n===0?"-":n.toLocaleString("en-US",{minimumFractionDigits:
 function rateHead(){const g=(c,e,a)=>`<th colspan="6" class="${c}">${B(e,a)}</th>`,cats=RC.map(c=>`<th>${B(c[0],c[1])}</th>`).join("");
  return`<tr><th rowspan="2">${B("Pay item","البند")}</th><th rowspan="2">${B("Description","الوصف")}</th><th rowspan="2">${B("UOM","الوحدة")}</th>${g("g1","Budget unit rate","سعر الميزانية")}${g("g2","Actual unit rate (AC ÷ achieved qty)","السعر الفعلي (AC ÷ المنجز)")}${g("g3","Forecast unit rate","سعر التوقع")}</tr><tr>${cats}${cats}${cats}</tr>`}
 function rateRows(R){return R.etc.map(e=>{const b=e.row.b,t=a=>sum(a.map(x=>x||0)),g=(a,has)=>a.map(x=>`<td>${has?fr2(x):"-"}</td>`).join("")+`<td>${has?fr2(t(a)):"-"}</td>`;
- return`<tr><td class="w">${e.row.code}</td><td class="w">${pickLang(e.row.desc)}</td><td class="w">${e.row.uom}</td>${g(b.rate,1)}${g(e.ar,b.aq_cum>0)}${g(e.fc,1)}</tr>`})}
+ return`<tr><td class="w c"><bdi dir="ltr">${esc(e.row.code)}</bdi></td><td class="w d"><bdi dir="auto">${esc(pickLang(e.row.desc))}</bdi></td><td class="w u"><bdi dir="auto">${esc(e.row.uom)}</bdi></td>${g(b.rate,1)}${g(e.ar,b.aq_cum>0)}${g(e.fc,1)}</tr>`})}
 function ratesTable(R){return`<table class="rt"><thead>${rateHead()}</thead><tbody>${rateRows(R).join("")}</tbody></table>`}
 function indSteps(R){const I=R.ind,f=n=>Math.round(n).toLocaleString("en-US");
  return`<div class="steps"><div class="badge">${B("Method: ETC — Estimate To Complete","الطريقة: ETC — التكلفة المتوقعة للإتمام")}</div>
@@ -373,51 +393,110 @@ const cgOf=w=>"<colgroup>"+w.map(x=>`<col style="width:${x}%">`).join("")+"</col
 function buildPages(R,host){
  const P=R.P,pgs=[];let cur,curT;
  const T4=["Cost by Item — Budget / Actual / EV / Cost To Complete","التكلفة حسب البند — الميزانية / الفعلي / المكتسبة / الإتمام"],T3=["Unit Rates — Budget / Actual / Forecast","أسعار الوحدة — الميزانية / الفعلي / المتوقع"],T1=["Cost (Saving/Overrun) Report — CVR","تقرير وفر/تجاوز التكلفة — CVR"],T2=["Project Status, Compliance & Checks","حالة المشروع والالتزام والفحوصات"];
- const hd=t=>`<div class="hd"><img src="${LOGO}"><div><h1>${B(t[0],t[1])}</h1><div>${B("Project "+P.code+" — <bdi>"+esc(P.name)+"</bdi> · As of "+dstr(P.cutoff),"مشروع "+P.code+" — حتى تاريخ "+dstr(P.cutoff))}</div></div></div>`;
- const newPg=t=>{if(t)curT=t;const p=document.createElement("div");p.className="pg";p.innerHTML=hd(curT);host.appendChild(p);pgs.push(p);cur=p};
+ const LT=x=>`<bdi dir="ltr">${esc(x)}</bdi>`,NM=`<bdi dir="auto">${esc(P.name)}</bdi>`;
+ const hd=t=>`<div class="hd"><img src="${LOGO}"><div><h1>${B(t[0],t[1])}</h1><div class="sub">${B("Project "+LT(P.code)+" — "+NM+" · As of "+LT(dstr(P.cutoff)),"مشروع "+LT(P.code)+" — "+NM+" — حتى تاريخ "+LT(dstr(P.cutoff)))}</div></div></div>`;
+ const newPg=t=>{if(t)curT=t;const p=document.createElement("div");p.className="pg";p.innerHTML=hd(curT);host.appendChild(p);pgs.push(p);cur=p;prep(p)};
  const bottom=()=>{const k=cur.lastElementChild;return k?k.getBoundingClientRect().bottom-cur.getBoundingClientRect().top:0};
  const mk=h=>{const d=document.createElement("div");d.innerHTML=h;return d};
- const block=h=>{const el=mk(h);cur.appendChild(el);if(bottom()>LIM&&cur.children.length>2){el.remove();newPg();cur.appendChild(el)}};
- const table=(h2,head,rows,w,keep,cls)=>{if(!rows.length)return;
-  if(keep){block((h2?`<h2>${h2}</h2>`:"")+`<table class="fx ${cls||""}">${cgOf(w)}<thead>${head}</thead><tbody>${rows.join("")}</tbody></table>`);return}
+ const block=h=>{const el=mk(h);cur.appendChild(el);prep(el);el.querySelectorAll("table.pt").forEach(t=>{if(!t.querySelector("colgroup"))fitCols(t,{})});
+  if(bottom()>LIM&&cur.children.length>2){el.remove();newPg();cur.appendChild(el)}};
+ /* o = {fs: start font px, dmin: min description width px} ; w = fixed % widths, or null = measured from the content */
+ const table=(h2,head,rows,w,keep,cls,o)=>{if(!rows.length)return;o=o||{};
+  let cg=w?cgOf(w):"",fs=o.fs||11;
+  if(!w){const pr=mk(`<table class="pt ${cls||""}" style="font-size:${fs}px"><thead>${head}</thead><tbody>${rows.join("")}</tbody></table>`);
+   cur.appendChild(pr);prep(pr);const r=fitCols(pr.firstElementChild,o);cg=r.cg;fs=r.fs;pr.remove()}
+  const T=b=>`<table class="pt ${cls||""}" style="font-size:${fs}px">${cg}<thead>${head}</thead><tbody>${b}</tbody></table>`;
+  if(keep){block((h2?`<h2>${h2}</h2>`:"")+T(rows.join("")));return}
   let first=true,el,tb;
-  const open=()=>{el=mk((h2?`<h2>${h2}${first?"":" "+B("(cont.)","(تابع)")}</h2>`:"")+`<table class="fx ${cls||""}">${cgOf(w)}<thead>${head}</thead><tbody></tbody></table>`);tb=el.querySelector("tbody");cur.appendChild(el)};
+  const open=()=>{el=mk((h2?`<h2>${h2}${first?"":" "+B("(cont.)","(تابع)")}</h2>`:"")+T(""));tb=el.querySelector("tbody");cur.appendChild(el);prep(el)};
   open();
-  rows.forEach(r=>{tb.insertAdjacentHTML("beforeend",r);if(bottom()<=LIM)return;
+  const MINR=3;   /* widow control: never leave fewer than 3 rows of a table alone on its last page */
+  rows.forEach((r,i)=>{tb.insertAdjacentHTML("beforeend",r);prep(tb.lastElementChild);if(bottom()<=LIM)return;
    if(cur.children.length<=2&&tb.children.length===1)return;               /* nothing else on the page to move */
-   if(tb.children.length>1){tb.lastElementChild.remove();first=false}else el.remove();
-   newPg();open();tb.insertAdjacentHTML("beforeend",r)})};
+   const mv=[tb.lastElementChild],remain=rows.length-i;
+   if(tb.children.length>1){
+    let k=Math.min(MINR-remain,tb.children.length-1-MINR);while(k-->0)mv.unshift(tb.children[tb.children.length-mv.length-1]);
+    mv.forEach(x=>x.remove());first=false}else el.remove();
+   newPg();open();mv.forEach(x=>tb.appendChild(x))})};
 
  /* page 1 — KPIs + summary (indirect EV shown only as its value inside the summary; no calculation / monthly ETC in print) */
  newPg(T1);
  block(`<div class="kpis">${kpiHtml(R)}</div>`);
  block(`<h2>${B("Summary","الملخص")}</h2>${sumTable(R,true)}`);
  /* optional pages — cost by item (same columns as the summary; the total equals the "Total Direct" row) */
- const incI=$("incI");if(!incI||incI.checked){newPg(T4);table(null,itemHead(),itemRows(R),[7.4,30,...Array(7).fill(6.2),3.4,3.4,6.2,6.2],false,"it")}
+ const incI=$("incI");if(!incI||incI.checked){newPg(T4);table(null,itemHead(),itemRows(R),null,false,"it z",{fs:9.5,dmin:300})}
  /* status, compliance result, largest overruns, data checks (optional) */
  newPg(T2);
  block(`<h2>${B("Project status & compliance","حالة المشروع والالتزام بالإدخالات")}</h2>${statusKpis(R)}`);
  table(null,`<tr><th>${B("Input compliance","الالتزام بالإدخالات")}</th><th>${B("Status","الحالة")}</th></tr>`,
-  R.K.flags.map(x=>`<tr><td>${B(x.en,x.ar)}</td><td class="cmp"><div class="stc">${cbx(x.val)}<span class="${x.val?"ok":"er"}">${stTxt(x.val)}</span></div></td></tr>`),[70,30],true);
+  R.K.flags.map(x=>`<tr><td class="w">${B(x.en,x.ar)}</td><td class="cmp"><div class="stc">${cbx(x.val)}<span class="${x.val?"ok":"er"}">${stTxt(x.val)}</span></div></td></tr>`),[70,30],true,"z",{fs:11.5});
  const worst=R.rows.map(r=>({r,cv:sum(r.ev_c)-sum(r.ac_c)})).filter(x=>x.cv<-1).sort((a,b)=>a.cv-b.cv).slice(0,4);
  table(B("Largest cost overruns (items)","أكبر تجاوزات التكلفة (بنود)"),`<tr><th>${B("Pay item","البند")}</th><th>${B("Description","الوصف")}</th><th>EV</th><th>AC</th><th>CV</th></tr>`,
-  worst.map(x=>`<tr><td class="w">${x.r.code}</td><td class="w">${pickLang(x.r.desc)}</td><td>${fm(sum(x.r.ev_c))}</td><td>${fm(sum(x.r.ac_c))}</td><td>${fm(x.cv)}</td></tr>`),[13,49,12.7,12.7,12.6],true);
+  worst.map(x=>`<tr><td class="w c"><bdi dir="ltr">${esc(x.r.code)}</bdi></td><td class="w d"><bdi dir="auto">${esc(pickLang(x.r.desc))}</bdi></td><td>${fm(sum(x.r.ev_c))}</td><td>${fm(sum(x.r.ac_c))}</td><td>${fm(x.cv)}</td></tr>`),[12,55,11,11,11],true,"z",{fs:11});
  const incC=$("incC");if(!incC||incC.checked){
  const ck=[...R.checks.filter(x=>x[2]!=="OK"),...R.checks.filter(x=>x[2]==="OK")],CAP=12;
  table(B("Data checks","فحوصات البيانات"),`<tr><th>${B("Area","المجال")}</th><th>${B("Status","الحالة")}</th><th>${B("Detail","التفاصيل")}</th></tr>`,
-  ck.slice(0,CAP).map(x=>`<tr><td>${B(x[0],x[1])}</td><td class="cmp ${{OK:"ok",WARN:"wr",ERROR:"er"}[x[2]]}">${x[2]}</td><td class="w" dir="auto">${x[3]}</td></tr>`),[20,10,70]);
+  ck.slice(0,CAP).map(x=>`<tr><td>${B(x[0],x[1])}</td><td class="cmp ${{OK:"ok",WARN:"wr",ERROR:"er"}[x[2]]}">${x[2]}</td><td class="w d"><bdi dir="auto">${x[3]}</bdi></td></tr>`),[16,9,75],false,"z",{fs:11});
  if(ck.length>CAP)block(`<div class="inl" style="font-size:11px;color:#5b6657;margin-top:4px">+ ${ck.length-CAP} ${B("more checks — see “Data checks” inside the tool","فحوصات إضافية — راجع «فحوصات البيانات» داخل الأداة")}</div>`);
  }
  /* optional last pages — unit rates by category (long BOQs continue on extra pages automatically) */
- const incR=$("incR");if(!incR||incR.checked){newPg(T3);table(null,rateHead(),rateRows(R),[6.5,10,3.5,...Array(18).fill(80/18)],false,"rt")}
- pgs.forEach((p,i)=>{p.insertAdjacentHTML("beforeend",FOOT(i+1,pgs.length))});
+ const incR=$("incR");if(!incR||incR.checked){newPg(T3);table(null,rateHead(),rateRows(R),null,false,"rt",{fs:9,dmin:240})}
+ pgs.forEach((p,i)=>{p.insertAdjacentHTML("beforeend",FOOT(i+1,pgs.length));prep(p.lastElementChild)});
  pgs.forEach(fitTables);
  return pgs}
-/* safety net: if any table is still wider than the page (very large numbers), shrink its font until every cell fits */
+/* ---- text direction helpers (the PDF engine draws every word with its cell's direction, so LTR runs inside Arabic text must be isolated) ---- */
+const ARX="\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF";
+function trimRun(x){let k=0,s=x,ch=true;const cnt=(t,c)=>t.split(c).length-1;
+ while(ch&&s){ch=false;
+  const t=s.replace(/[^A-Za-z0-9\u00D8%\u00B2\u00B3\u00B0)\]]+$/,"");if(t!==s){s=t;ch=true}
+  for(const [o,c] of [["(",")"],["[","]"]]){
+   if(s[0]===o&&cnt(s,o)>cnt(s,c)){s=s.slice(1);k++;ch=true}
+   if(s.endsWith(c)&&cnt(s,c)>cnt(s,o)){s=s.slice(0,-1);ch=true}}
+  const l=s.match(/^[^A-Za-z0-9\u00D8(\[]+/);if(l){s=s.slice(l[0].length);k+=l[0].length;ch=true}}
+ return /[A-Za-z0-9]/.test(s)?{s,k}:null}
+function iso(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+ const re=new RegExp("[(\\[]*[A-Za-z0-9\\u00D8][^"+ARX+"\\n]*","g");
+ ns.forEach(n=>{const s=n.nodeValue,p=n.parentElement;if(!p||!/[A-Za-z0-9]/.test(s)||p.closest("bdi.lt,td.n"))return;
+  if(getComputedStyle(p).direction!=="rtl")return;
+  let m,last=0,f=null;re.lastIndex=0;
+  while((m=re.exec(s))){const r=trimRun(m[0]);if(!r)continue;const st=m.index+r.k,en=st+r.s.length;
+   f=f||document.createDocumentFragment();f.append(s.slice(last,st));
+   const b=document.createElement("bdi");b.className="lt";b.dir="ltr";b.textContent=r.s;f.append(b);last=en}
+  if(f){f.append(s.slice(last));n.replaceWith(f)}})}
+/* numbers (cells with no letters) are always written left-to-right and right-aligned */
+function prep(root){if(!root)return;root.querySelectorAll("td").forEach(c=>{if(!c.classList.contains("w")&&!c.classList.contains("cmp")&&!/[A-Za-z\u0600-\u06FF]/.test(c.textContent))c.classList.add("n")});iso(root)}
+/* measures the natural width of every column (numbers never wrap, descriptions take the rest),
+   shrinking the font step by step until the table fits the page and the description column is wide enough */
+const CW=1123-68;
+/* maps every cell to its first column (handles rowspan / colspan headers) */
+function cellGrid(t){const occ=[],out=[];[...t.rows].forEach((r,ri)=>{let ci=0;occ[ri]=occ[ri]||[];
+ [...r.cells].forEach(c=>{while(occ[ri][ci])ci++;out.push({c,ci,cs:c.colSpan||1,h:r.parentElement.tagName==="THEAD"});
+  for(let a=0;a<(c.rowSpan||1);a++){occ[ri+a]=occ[ri+a]||[];for(let b=0;b<(c.colSpan||1);b++)occ[ri+a][ci+b]=1}ci+=c.colSpan||1})});return out}
+/* explicit column widths: each number column = its widest value; headers wrap to ~2 lines; the description column gets the rest.
+   The font is reduced step by step only when the page is too narrow for the numbers or the description would be too cramped. */
+function fitCols(t,o){let fs=parseFloat(t.style.fontSize)||parseFloat(getComputedStyle(t).fontSize)||11;const dmin=o.dmin||0;
+ const G=cellGrid(t),n=Math.max(...G.map(g=>g.ci+g.cs)),dcol=(G.find(g=>!g.h&&g.c.classList.contains("d"))||{}).ci;
+ const cw=c=>{const r=document.createRange();r.selectNodeContents(c);const st=getComputedStyle(c);return r.getBoundingClientRect().width+parseFloat(st.paddingLeft)+parseFloat(st.paddingRight)+2};
+ let W;
+ for(let g=0;g<30;g++){t.style.fontSize=fs+"px";t.classList.add("probe");
+  W=Array(n).fill(0);const hmin=new Map();
+  G.forEach(x=>{if(x.h)hmin.set(x.c,cw(x.c));else if(x.cs===1&&x.ci!==dcol)W[x.ci]=Math.max(W[x.ci],cw(x.c))});
+  t.classList.add("hmax");G.forEach(x=>{if(!x.h)return;const need=Math.max(hmin.get(x.c),cw(x.c)/2.7+4);
+   if(x.cs===1){if(x.ci!==dcol)W[x.ci]=Math.max(W[x.ci],need)}
+   else{let have=0;for(let k=x.ci;k<x.ci+x.cs;k++)have+=W[k];if(have<hmin.get(x.c))for(let k=x.ci;k<x.ci+x.cs;k++)W[k]+=(hmin.get(x.c)-have)/x.cs}});
+  t.classList.remove("probe","hmax");
+  const other=W.reduce((a,b,i)=>i===dcol?a:a+b,0),left=CW-other;
+  if((left>=(dcol!=null?dmin:0)&&other<=CW)||fs<=7)break;fs=Math.round((fs-.25)*100)/100}
+ if(dcol!=null){const other=W.reduce((a,b,i)=>i===dcol?a:a+b,0),cap=Math.max(dmin,CW*.42);W[dcol]=Math.max(dmin,CW-other);
+  if(W[dcol]>cap){const extra=W[dcol]-cap;W[dcol]=cap;W.forEach((w,i)=>{if(i!==dcol)W[i]+=extra*w/other})}}
+ const tot=W.reduce((a,b)=>a+b,0)||1;if(dcol==null&&tot<CW)W=W.map(w=>w*CW/tot);
+ const T2=W.reduce((a,b)=>a+b,0)||1,cg=cgOf(W.map(w=>Math.round(w/T2*1e5)/1e3));
+ t.insertAdjacentHTML("afterbegin",cg);return{cg,fs}}
+/* safety net: if any number is still wider than its cell, shrink that table's font until every cell fits */
 function fitTables(p){const maxW=p.clientWidth-68;
  p.querySelectorAll("table").forEach(t=>{let fs=parseFloat(getComputedStyle(t).fontSize)||11.5,g=0;
-  const bad=()=>t.offsetWidth>maxW+1||[...t.querySelectorAll("th,td")].some(c=>c.scrollWidth>c.clientWidth+1);
-  while(bad()&&fs>8&&g++<14){fs-=.5;t.style.fontSize=fs+"px"}})}
+  const bad=()=>t.offsetWidth>maxW+1||[...t.querySelectorAll("td.n,th")].some(c=>c.scrollWidth>c.clientWidth+1);
+  while(bad()&&fs>7&&g++<16){fs-=.25;t.style.fontSize=fs+"px"}})}
 async function save(name,data){const blob=data instanceof Blob?data:new Blob([data]);
  try{if(window.claude&&claude.use){const d=await claude.use("downloads");if(d){await d.save({filename:name,data:blob});return}}}catch(e){if(e&&e.code==="declined")return}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
@@ -427,7 +506,7 @@ async function dlPDF(){if(!R)return;$("bp").disabled=true;try{const rep=$("rep")
  const pg=buildPages(R,rep);await document.fonts.ready;
  const doc=new jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"a4"}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
  if(doc.setProperties)doc.setProperties({title:"CVR Report - "+R.P.code+" - "+dstr(R.P.cutoff),subject:"Cost Saving/Overrun (CVR) report",author:"Ahmed Mohsen Morad",creator:CREDIT,keywords:"CVR, cost control, Ahmed Mohsen Morad"});
- for(let i=0;i<pg.length;i++){const c=await html2canvas(pg[i],{scale:2,backgroundColor:"#fff",useCORS:true});if(i)doc.addPage();doc.addImage(c.toDataURL("image/jpeg",.93),"JPEG",0,0,W,H)}
+ for(let i=0;i<pg.length;i++){const c=await html2canvas(pg[i],{scale:2.5,backgroundColor:"#fff",useCORS:true});if(i)doc.addPage();doc.addImage(c.toDataURL("image/jpeg",.88),"JPEG",0,0,W,H,undefined,"FAST")}
  rep.innerHTML="";await save(base()+".pdf",doc.output("arraybuffer"))}catch(e){alert("PDF error: "+e.message)}$("bp").disabled=false}
 
 
